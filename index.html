@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Data Classification | DecodeLabS</title>
+  <meta name="description" content="Interactive AI-powered data classification model — load datasets, split train/test, train a classifier, and visualize results in real-time."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Background Particles -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">DecodeLabS</span>
+        <span class="logo-badge">AI</span>
+      </div>
+      <nav class="header-nav">
+        <span class="nav-tag">Project 2</span>
+        <span class="nav-title">Data Classification</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="pulse-dot"></span>
+        Supervised Learning
+      </div>
+      <h1 class="hero-title">
+        AI-Powered<br/>
+        <span class="gradient-text">Data Classification</span>
+      </h1>
+      <p class="hero-subtitle">
+        Load a dataset, split it into training &amp; testing sets, train a classification model, and visualize the results — all in your browser.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span class="stat-value" id="statDataPoints">—</span>
+          <span class="stat-label">Data Points</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statFeatures">—</span>
+          <span class="stat-label">Features</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statClasses">—</span>
+          <span class="stat-label">Classes</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statAccuracy">—</span>
+          <span class="stat-label">Accuracy</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <canvas id="heroCanvas" width="420" height="360"></canvas>
+    </div>
+  </section>
+
+  <!-- Pipeline Steps -->
+  <section class="pipeline-section">
+    <div class="section-header">
+      <h2 class="section-title">ML Pipeline</h2>
+      <p class="section-subtitle">Follow each step to build your classification model</p>
+    </div>
+    <div class="pipeline-steps">
+      <div class="step-card active" id="step1Card">
+        <div class="step-number">01</div>
+        <div class="step-icon">📊</div>
+        <h3 class="step-title">Load Dataset</h3>
+        <p class="step-desc">Select a built-in dataset or upload your own CSV</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step-card" id="step2Card">
+        <div class="step-number">02</div>
+        <div class="step-icon">✂️</div>
+        <h3 class="step-title">Split Data</h3>
+        <p class="step-desc">Divide into training and testing sets</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step-card" id="step3Card">
+        <div class="step-number">03</div>
+        <div class="step-icon">🧠</div>
+        <h3 class="step-title">Train Model</h3>
+        <p class="step-desc">Apply a classification algorithm</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step-card" id="step4Card">
+        <div class="step-number">04</div>
+        <div class="step-icon">📈</div>
+        <h3 class="step-title">Evaluate</h3>
+        <p class="step-desc">Measure accuracy and visualize results</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- STEP 1: Dataset -->
+    <section class="content-section" id="datasetSection">
+      <div class="section-header">
+        <div class="step-badge">Step 01</div>
+        <h2 class="section-title">Load Dataset</h2>
+        <p class="section-subtitle">Choose a built-in dataset to get started</p>
+      </div>
+
+      <div class="dataset-grid">
+        <div class="dataset-card selected" id="ds-iris" onclick="selectDataset('iris')">
+          <div class="dataset-icon">🌸</div>
+          <h3 class="dataset-name">Iris Flowers</h3>
+          <div class="dataset-tags"><span class="tag">Multiclass</span><span class="tag">Balanced</span></div>
+        </div>
+        <div class="dataset-card" id="ds-diabetes" onclick="selectDataset('diabetes')">
+          <div class="dataset-icon">🩺</div>
+          <h3 class="dataset-name">Diabetes</h3>
+          <div class="dataset-tags"><span class="tag">Binary</span><span class="tag">Medical</span></div>
+        </div>
+        <div class="dataset-card" id="ds-spam" onclick="selectDataset('spam')">
+          <div class="dataset-icon">📧</div>
+          <h3 class="dataset-name">Email Spam</h3>
+          <div class="dataset-tags"><span class="tag">Binary</span><span class="tag">NLP</span></div>
+        </div>
+        <div class="dataset-card" id="ds-wine" onclick="selectDataset('wine')">
+          <div class="dataset-icon">🍷</div>
+          <h3 class="dataset-name">Wine Quality</h3>
+          <div class="dataset-tags"><span class="tag">Multiclass</span><span class="tag">Chemistry</span></div>
+        </div>
+        <div class="dataset-card" id="ds-heart" onclick="selectDataset('heart')">
+          <div class="dataset-icon">❤️</div>
+          <h3 class="dataset-name">Heart Disease</h3>
+          <div class="dataset-tags"><span class="tag">Binary</span><span class="tag">Medical</span></div>
+        </div>
+        <div class="dataset-card" id="ds-student" onclick="selectDataset('student')">
+          <div class="dataset-icon">🎓</div>
+          <h3 class="dataset-name">Student Grades</h3>
+          <div class="dataset-tags"><span class="tag">Multiclass</span><span class="tag">Education</span></div>
+        </div>
+        <div class="dataset-card" id="ds-weather" onclick="selectDataset('weather')">
+          <div class="dataset-icon">🌤️</div>
+          <h3 class="dataset-name">Weather Rain</h3>
+          <div class="dataset-tags"><span class="tag">Binary</span><span class="tag">Environment</span></div>
+        </div>
+        <div class="dataset-card" id="ds-cancer" onclick="selectDataset('cancer')">
+          <div class="dataset-icon">🔬</div>
+          <h3 class="dataset-name">Breast Cancer</h3>
+          <div class="dataset-tags"><span class="tag">Binary</span><span class="tag">Medical</span></div>
+        </div>
+        <div class="dataset-card" id="ds-penguin" onclick="selectDataset('penguin')">
+          <div class="dataset-icon">🐧</div>
+          <h3 class="dataset-name">Penguins</h3>
+          <div class="dataset-tags"><span class="tag">Multiclass</span><span class="tag">Biology</span></div>
+        </div>
+        <div class="dataset-card" id="ds-custom" onclick="document.getElementById('csvUpload').click()">
+          <div class="dataset-icon">📁</div>
+          <h3 class="dataset-name">Upload CSV</h3>
+          <div class="dataset-tags"><span class="tag">Custom</span><span class="tag">Upload</span></div>
+          <input type="file" id="csvUpload" accept=".csv" style="display:none" onchange="handleCSVUpload(event)">
+        </div>
+      </div>
+
+      <!-- Data Preview Table -->
+      <div class="data-preview glass-card" id="dataPreview">
+        <div class="preview-header">
+          <h3 class="preview-title">📋 Dataset Preview</h3>
+          <div class="preview-controls">
+            <span id="previewCount" class="preview-count"></span>
+            <button class="btn-icon" onclick="togglePreview()" id="previewToggleBtn" title="Toggle preview">▼</button>
+          </div>
+        </div>
+        <div id="previewTableWrap" class="preview-table-wrap">
+          <table id="previewTable" class="data-table"></table>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" id="loadBtn" onclick="loadDataset()">
+          <span>Load Dataset</span>
+          <span class="btn-icon-right">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: Split Data -->
+    <section class="content-section locked" id="splitSection">
+      <div class="lock-overlay" id="splitLock">
+        <div class="lock-msg">⚙️ Complete Step 01 first</div>
+      </div>
+      <div class="section-header">
+        <div class="step-badge">Step 02</div>
+        <h2 class="section-title">Split Data</h2>
+        <p class="section-subtitle">Divide into training and testing sets</p>
+      </div>
+
+      <div class="split-controls glass-card">
+        <div class="split-visual" id="splitVisual">
+          <div class="split-bar-wrap">
+            <div class="split-bar-label">Train</div>
+            <div class="split-bar">
+              <div class="split-train" id="splitTrainBar" style="width:80%">80%</div>
+              <div class="split-test" id="splitTestBar" style="width:20%">20%</div>
+            </div>
+            <div class="split-bar-label">Test</div>
+          </div>
+        </div>
+        <div class="split-slider-wrap">
+          <label class="slider-label">Train / Test Ratio</label>
+          <div class="slider-row">
+            <span class="slider-val" id="trainPct">80%</span>
+            <input type="range" id="splitSlider" min="50" max="90" value="80" step="5" oninput="updateSplit(this.value)" class="slider"/>
+            <span class="slider-val" id="testPct">20%</span>
+          </div>
+        </div>
+        <div class="split-info-row" id="splitInfoRow">
+          <div class="split-info-card train-color">
+            <span class="split-info-num" id="trainCount">—</span>
+            <span class="split-info-lab">Training Samples</span>
+          </div>
+          <div class="split-info-card test-color">
+            <span class="split-info-num" id="testCount">—</span>
+            <span class="split-info-lab">Testing Samples</span>
+          </div>
+          <div class="split-info-card">
+            <span class="split-info-num" id="shuffleState">✅ Yes</span>
+            <span class="split-info-lab">Shuffled</span>
+          </div>
+          <div class="split-info-card">
+            <span class="split-info-num">42</span>
+            <span class="split-info-lab">Random Seed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" id="splitBtn" onclick="splitData()">
+          <span>Split Dataset</span>
+          <span class="btn-icon-right">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: Train Model -->
+    <section class="content-section locked" id="trainSection">
+      <div class="lock-overlay" id="trainLock">
+        <div class="lock-msg">⚙️ Complete Step 02 first</div>
+      </div>
+      <div class="section-header">
+        <div class="step-badge">Step 03</div>
+        <h2 class="section-title">Train Model</h2>
+        <p class="section-subtitle">Choose and train a classification algorithm</p>
+      </div>
+
+      <div class="algo-grid">
+        <div class="algo-card selected" id="algo-knn" onclick="selectAlgo('knn')">
+          <div class="algo-icon">🔵</div>
+          <h3 class="algo-name">K-Nearest Neighbors</h3>
+          <p class="algo-desc">Classifies based on the K closest training points. Simple and intuitive.</p>
+          <div class="algo-params" id="params-knn">
+            <label class="param-label">K Neighbors: <span id="knnK">5</span></label>
+            <input type="range" min="1" max="15" value="5" step="2" oninput="document.getElementById('knnK').textContent=this.value" class="slider small-slider"/>
+          </div>
+          <div class="algo-badges">
+            <span class="badge green">Easy</span>
+            <span class="badge blue">Non-parametric</span>
+          </div>
+        </div>
+        <div class="algo-card" id="algo-dt" onclick="selectAlgo('dt')">
+          <div class="algo-icon">🌲</div>
+          <h3 class="algo-name">Decision Tree</h3>
+          <p class="algo-desc">Builds a tree of decisions based on feature thresholds. Highly interpretable.</p>
+          <div class="algo-params" id="params-dt">
+            <label class="param-label">Max Depth: <span id="dtDepth">5</span></label>
+            <input type="range" min="1" max="10" value="5" step="1" oninput="document.getElementById('dtDepth').textContent=this.value" class="slider small-slider"/>
+          </div>
+          <div class="algo-badges">
+            <span class="badge green">Interpretable</span>
+            <span class="badge yellow">Overfit-prone</span>
+          </div>
+        </div>
+        <div class="algo-card" id="algo-nb" onclick="selectAlgo('nb')">
+          <div class="algo-icon">📊</div>
+          <h3 class="algo-name">Naïve Bayes</h3>
+          <p class="algo-desc">Probabilistic classifier using Bayes' theorem. Fast and works well with small data.</p>
+          <div class="algo-params" id="params-nb">
+            <label class="param-label">Smoothing: <span id="nbSmooth">1.0</span></label>
+            <input type="range" min="0.1" max="2.0" value="1.0" step="0.1" oninput="document.getElementById('nbSmooth').textContent=parseFloat(this.value).toFixed(1)" class="slider small-slider"/>
+          </div>
+          <div class="algo-badges">
+            <span class="badge blue">Fast</span>
+            <span class="badge green">Probabilistic</span>
+          </div>
+        </div>
+        <div class="algo-card" id="algo-lr" onclick="selectAlgo('lr')">
+          <div class="algo-icon">📉</div>
+          <h3 class="algo-name">Logistic Regression</h3>
+          <p class="algo-desc">Linear model outputting class probabilities using sigmoid/softmax functions.</p>
+          <div class="algo-params" id="params-lr">
+            <label class="param-label">Iterations: <span id="lrIter">100</span></label>
+            <input type="range" min="50" max="500" value="100" step="50" oninput="document.getElementById('lrIter').textContent=this.value" class="slider small-slider"/>
+          </div>
+          <div class="algo-badges">
+            <span class="badge blue">Linear</span>
+            <span class="badge green">Probabilistic</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Training Progress -->
+      <div class="train-progress glass-card" id="trainProgress" style="display:none">
+        <div class="progress-header">
+          <span id="progressLabel">Training model...</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progressBar" style="width:0%"></div>
+        </div>
+        <div class="progress-log" id="progressLog"></div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" id="trainBtn" onclick="trainModel()">
+          <span>Train Model</span>
+          <span class="btn-icon-right">🧠</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 4: Results -->
+    <section class="content-section locked" id="resultsSection">
+      <div class="lock-overlay" id="resultsLock">
+        <div class="lock-msg">⚙️ Complete Step 03 first</div>
+      </div>
+      <div class="section-header">
+        <div class="step-badge">Step 04</div>
+        <h2 class="section-title">Evaluate Results</h2>
+        <p class="section-subtitle">Visualize model performance and metrics</p>
+      </div>
+
+      <!-- Metrics Row -->
+      <div class="metrics-row" id="metricsRow">
+        <div class="metric-card" id="metricAccuracy">
+          <div class="metric-ring-wrap">
+            <svg class="metric-ring" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#1e1e3a" stroke-width="8"/>
+              <circle cx="40" cy="40" r="32" fill="none" stroke="url(#ringGrad1)" stroke-width="8"
+                stroke-dasharray="201" stroke-dashoffset="201" stroke-linecap="round"
+                transform="rotate(-90 40 40)" id="ringAccuracy"/>
+              <defs>
+                <linearGradient id="ringGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#a855f7"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="metric-ring-val" id="accuracyVal">—</span>
+          </div>
+          <div class="metric-label">Accuracy</div>
+          <div class="metric-sub" id="accuracySub"></div>
+        </div>
+        <div class="metric-card" id="metricPrecision">
+          <div class="metric-ring-wrap">
+            <svg class="metric-ring" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#1e1e3a" stroke-width="8"/>
+              <circle cx="40" cy="40" r="32" fill="none" stroke="url(#ringGrad2)" stroke-width="8"
+                stroke-dasharray="201" stroke-dashoffset="201" stroke-linecap="round"
+                transform="rotate(-90 40 40)" id="ringPrecision"/>
+              <defs>
+                <linearGradient id="ringGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#06b6d4"/>
+                  <stop offset="100%" stop-color="#3b82f6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="metric-ring-val" id="precisionVal">—</span>
+          </div>
+          <div class="metric-label">Precision</div>
+        </div>
+        <div class="metric-card" id="metricRecall">
+          <div class="metric-ring-wrap">
+            <svg class="metric-ring" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#1e1e3a" stroke-width="8"/>
+              <circle cx="40" cy="40" r="32" fill="none" stroke="url(#ringGrad3)" stroke-width="8"
+                stroke-dasharray="201" stroke-dashoffset="201" stroke-linecap="round"
+                transform="rotate(-90 40 40)" id="ringRecall"/>
+              <defs>
+                <linearGradient id="ringGrad3" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#10b981"/>
+                  <stop offset="100%" stop-color="#06b6d4"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="metric-ring-val" id="recallVal">—</span>
+          </div>
+          <div class="metric-label">Recall</div>
+        </div>
+        <div class="metric-card" id="metricF1">
+          <div class="metric-ring-wrap">
+            <svg class="metric-ring" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#1e1e3a" stroke-width="8"/>
+              <circle cx="40" cy="40" r="32" fill="none" stroke="url(#ringGrad4)" stroke-width="8"
+                stroke-dasharray="201" stroke-dashoffset="201" stroke-linecap="round"
+                transform="rotate(-90 40 40)" id="ringF1"/>
+              <defs>
+                <linearGradient id="ringGrad4" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#ef4444"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="metric-ring-val" id="f1Val">—</span>
+          </div>
+          <div class="metric-label">F1 Score</div>
+        </div>
+      </div>
+
+      <!-- Confusion Matrix + Charts -->
+      <div class="charts-grid">
+        <div class="glass-card chart-card">
+          <h3 class="chart-title">🎯 Confusion Matrix</h3>
+          <div id="confusionMatrix" class="confusion-matrix-wrap"></div>
+        </div>
+        <div class="glass-card chart-card">
+          <h3 class="chart-title">📊 Scatter Plot (2D Projection)</h3>
+          <canvas id="scatterChart" width="380" height="280"></canvas>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="glass-card chart-card">
+          <h3 class="chart-title">📋 Classification Report</h3>
+          <div id="classReport" class="class-report"></div>
+        </div>
+        <div class="glass-card chart-card">
+          <h3 class="chart-title">🔮 Try a Prediction</h3>
+          <div id="predictPanel" class="predict-panel"></div>
+        </div>
+      </div>
+
+      <!-- Reset -->
+      <div class="action-bar" style="justify-content:center;margin-top:2rem">
+        <button class="btn btn-outline" onclick="resetAll()">🔄 Start Over</button>
+        <button class="btn btn-primary" onclick="downloadReport()">⬇ Download Report</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>DecodeLabS · Project 2 · <span class="gradient-text">Data Classification Using AI</span></p>
+    <p class="footer-sub">Built with supervised learning concepts — K-NN · Decision Tree · Naïve Bayes · Logistic Regression</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="algorithms.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
